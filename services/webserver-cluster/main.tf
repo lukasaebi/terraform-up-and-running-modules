@@ -106,6 +106,7 @@ resource "aws_launch_template" "example" {
 
   # launch templates require base64-encoded user data
   user_data = base64encode(templatefile("${path.module}/user-data.sh", {
+    server_text = var.server_text
     server_port = var.server_port
     db_address  = data.terraform_remote_state.db.outputs.address
     db_port     = data.terraform_remote_state.db.outputs.port
@@ -117,6 +118,8 @@ resource "aws_launch_template" "example" {
 }
 
 resource "aws_autoscaling_group" "example" {
+  name = "${var.cluster_name}-${aws_launch_template.example.latest_version}"
+
   vpc_zone_identifier = data.aws_subnets.default.ids
 
   launch_template {
@@ -127,8 +130,13 @@ resource "aws_autoscaling_group" "example" {
   target_group_arns = [aws_alb_target_group.asg.arn]
   health_check_type = "ELB"
 
-  min_size = var.min_size
-  max_size = var.max_size
+  min_size         = var.min_size
+  max_size         = var.max_size
+  min_elb_capacity = var.min_size
+
+  lifecycle {
+    create_before_destroy = true
+  }
 
   tag {
     key                 = "Name"
