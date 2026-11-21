@@ -118,7 +118,7 @@ resource "aws_launch_template" "example" {
 }
 
 resource "aws_autoscaling_group" "example" {
-  name = "${var.cluster_name}-${aws_launch_template.example.latest_version}"
+  name = var.cluster_name
 
   vpc_zone_identifier = data.aws_subnets.default.ids
 
@@ -130,12 +130,14 @@ resource "aws_autoscaling_group" "example" {
   target_group_arns = [aws_alb_target_group.asg.arn]
   health_check_type = "ELB"
 
-  min_size         = var.min_size
-  max_size         = var.max_size
-  min_elb_capacity = var.min_size
+  min_size = var.min_size
+  max_size = var.max_size
 
-  lifecycle {
-    create_before_destroy = true
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 50
+    }
   }
 
   tag {
