@@ -58,7 +58,7 @@ resource "kubernetes_service_v1" "app" {
   }
 
   spec {
-    type = "ClusterIP"
+    type = var.service_type
     port {
       port        = 80
       target_port = var.container_port

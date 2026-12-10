@@ -23,3 +23,12 @@ variable "environment_variables" {
   type        = map(string)
   default     = {}
 }
+
+variable "service_type" {
+  type        = string
+  description = "Type of the K8s service ('ClusterIP', 'LoadBalancer')"
+  validation {
+    condition     = contains(["ClusterIP", "LoadBalancer"], var.service_type)
+    error_message = "Valid service types are: 'ClusterIP', 'LoadBalancer'"
+  }
+}
